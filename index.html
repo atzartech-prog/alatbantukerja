@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TendikPress Productivity Hub</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fas fa-cubes"></i>
+                <h1>TendikPress</h1>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" data-section="dashboard">
+                    <a href="#dashboard">
+                        <i class="fas fa-th-large"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item" data-section="pomodoro">
+                    <a href="#pomodoro">
+                        <i class="fas fa-clock"></i>
+                        <span>Pomodoro Focus</span>
+                    </a>
+                </li>
+                <li class="menu-item" data-section="todo">
+                    <a href="#todo">
+                        <i class="fas fa-tasks"></i>
+                        <span>Task Manager</span>
+                    </a>
+                </li>
+                <li class="menu-item" data-section="notes">
+                    <a href="#notes">
+                        <i class="fas fa-sticky-note"></i>
+                        <span>Catatan</span>
+                    </a>
+                </li>
+                <li class="menu-item" data-section="notulensi">
+                    <a href="#notulensi">
+                        <i class="fas fa-file-signature"></i>
+                        <span>Notulensi Rapat</span>
+                    </a>
+                </li>
+                <li class="menu-item" data-section="finance">
+                    <a href="#finance">
+                        <i class="fas fa-wallet"></i>
+                        <span>Tracker Keuangan</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">TP</div>
+                    <div class="user-info">
+                        <h4>Tendik Keuangan</h4>
+                        <p>Administrator</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h2 id="section-title">Dashboard</h2>
+                    <p id="section-desc">Selamat datang kembali. Berikut ringkasan hari ini.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="datetime-badge">
+                        <i class="far fa-calendar-alt"></i>
+                        <span id="live-date">Rabu, 10 Juni 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SECTION: DASHBOARD -->
+            <section id="dashboard" class="app-section active-section">
+                <!-- Stat Cards -->
+                <div class="dashboard-grid">
+                    <div class="glass-card">
+                        <div class="card-header-icon primary">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-value" id="stat-todo-count">0</div>
+                        <div class="stat-label">Tugas Aktif</div>
+                        <div class="stat-desc"><i class="fas fa-arrow-up"></i> Kelola tugas harian Anda</div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header-icon secondary">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="stat-value" id="stat-pomodoro-count">0</div>
+                        <div class="stat-label">Sesi Fokus</div>
+                        <div class="stat-desc">Sesi diselesaikan hari ini</div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="card-header-icon accent">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="stat-value" id="stat-balance-display">Rp 0</div>
+                        <div class="stat-label">Saldo Keuangan</div>
+                        <div class="stat-desc">Berdasarkan pencatatan harian</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions / Quick Todo -->
+                <div class="todo-layout">
+                    <div class="glass-card">
+                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Aktivitas Fokus</h3>
+                        <div style="text-align: center; padding: 1rem 0;">
+                            <i class="fas fa-brain" style="font-size: 3rem; color: var(--color-primary); margin-bottom: 1rem; filter: drop-shadow(0 0 10px var(--color-primary-glow));"></i>
+                            <h4 id="quick-pomo-status" style="margin-bottom: 0.5rem; font-size: 1rem;">Siap untuk Fokus?</h4>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Mulai sesi 25 menit untuk bekerja secara efisien.</p>
+                            <button class="btn-primary-glow" onclick="switchSection('pomodoro')" style="padding: 0.65rem 1.25rem;">Buka Pomodoro</button>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Tugas Terkini</h3>
+                        <div id="dashboard-todos" class="todo-items">
+                            <!-- Populated by JS -->
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Tidak ada tugas aktif. Nikmati hari Anda!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: POMODORO -->
+            <section id="pomodoro" class="app-section">
+                <div class="pomodoro-container glass-card">
+                    <div class="timer-modes">
+                        <button class="btn-mode active" onclick="setTimerMode('work')">Fokus Kerja</button>
+                        <button class="btn-mode" onclick="setTimerMode('short')">Istirahat Pendek</button>
+                        <button class="btn-mode" onclick="setTimerMode('long')">Istirahat Panjang</button>
+                    </div>
+
+                    <div class="timer-circle-wrap">
+                        <svg class="timer-svg" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--color-primary)" />
+                                    <stop offset="100%" stop-color="var(--color-secondary)" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="timer-circle-progress" id="progress-bar" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"></circle>
+                        </svg>
+                        <div class="timer-display">
+                            <div class="timer-time" id="time-display">25:00</div>
+                            <div class="timer-status" id="timer-label">Fokus</div>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button class="btn-control secondary-btn" id="btn-reset" onclick="resetTimer()">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                        <button class="btn-control play" id="btn-play" onclick="toggleTimer()">
+                            <i class="fas fa-play" id="play-icon"></i>
+                        </button>
+                        <button class="btn-control secondary-btn" id="btn-skip" onclick="skipTimer()">
+                            <i class="fas fa-forward"></i>
+                        </button>
+                    </div>
+
+                    <div class="sound-settings">
+                        <i class="fas fa-volume-up" style="color: var(--color-secondary);"></i>
+                        <span>Suara Latar:</span>
+                        <select class="select-sound" id="ambient-sound" onchange="changeAmbientSound()">
+                            <option value="none">Tanpa Suara</option>
+                            <option value="white">White Noise (Sintetis)</option>
+                            <option value="brown">Brown Noise (Sintetis)</option>
+                            <option value="pink">Pink Noise (Sintetis)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TO-DO LIST -->
+            <section id="todo" class="app-section">
+                <div class="todo-layout">
+                    <!-- Form Input -->
+                    <div class="glass-card">
+                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.2rem;">Tambah Tugas</h3>
+                        <form id="todo-form" onsubmit="addTodo(event)">
+                            <div class="form-group">
+                                <label for="todo-title">Nama Tugas</label>
+                                <input type="text" id="todo-title" class="form-control" placeholder="Contoh: Rekap SP2D Gaji" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="todo-category">Kategori</label>
+                                <select id="todo-category" class="form-control">
+                                    <option value="Pekerjaan">Pekerjaan</option>
+                                    <option value="Rapat">Rapat</option>
+                                    <option value="Keuangan">Keuangan</option>
+                                    <option value="Personal">Personal</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="todo-priority">Prioritas</label>
+                                <select id="todo-priority" class="form-control">
+                                    <option value="Rendah">Rendah</option>
+                                    <option value="Sedang" selected>Sedang</option>
+                                    <option value="Tinggi">Tinggi</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="todo-date">Batas Waktu</label>
+                                <input type="date" id="todo-date" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn-primary-glow">Tambah Tugas</button>
+                        </form>
+                    </div>
+
+                    <!-- Items List -->
+                    <div class="glass-card">
+                        <div class="todo-filters">
+                            <div class="filter-tabs">
+                                <button class="btn-tab active" onclick="filterTodos('all')">Semua</button>
+                                <button class="btn-tab" onclick="filterTodos('active')">Aktif</button>
+                                <button class="btn-tab" onclick="filterTodos('completed')">Selesai</button>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);" id="todo-progress-text">0 dari 0 tugas selesai</span>
+                        </div>
+                        <div class="todo-items" id="todo-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: NOTES -->
+            <section id="notes" class="app-section">
+                <div class="notes-layout">
+                    <!-- Left Sidebar Notes list -->
+                    <div class="notes-sidebar">
+                        <button class="btn-primary-glow" onclick="createNewNote()">
+                            <i class="fas fa-plus me-2"></i> Catatan Baru
+                        </button>
+                        <div class="notes-search-wrap">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="note-search" class="form-control" placeholder="Cari catatan..." oninput="searchNotes()">
+                        </div>
+                        <div class="notes-list" id="notes-list-container">
+                            <!-- Notes listed here -->
+                        </div>
+                    </div>
+                    <!-- Right editor -->
+                    <div class="notes-editor glass-card">
+                        <div class="editor-header">
+                            <input type="text" id="note-title-input" class="editor-title-input" placeholder="Judul Catatan..." oninput="saveCurrentNote()">
+                            <div class="editor-actions">
+                                <span id="save-status" style="font-size: 0.75rem; color: var(--text-dim); display: flex; align-items: center; margin-right: 0.5rem;"></span>
+                                <button class="btn-action-outline" onclick="deleteCurrentNote()">
+                                    <i class="fas fa-trash-alt" style="color: var(--color-accent);"></i> Hapus
+                                </button>
+                            </div>
+                        </div>
+                        <div class="editor-body">
+                            <textarea id="note-body-input" class="editor-textarea" placeholder="Tulis catatan Anda di sini..." oninput="saveCurrentNote()"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: NOTULENSI RAPAT -->
+            <section id="notulensi" class="app-section">
+                <div class="notulensi-layout">
+                    <!-- Form Input -->
+                    <div class="glass-card form-scroll-container">
+                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.2rem;">Form Notulen Rapat</h3>
+                        <div class="form-group">
+                            <label for="notulen-title">Judul / Agenda Rapat</label>
+                            <input type="text" id="notulen-title" class="form-control" placeholder="Rapat Koordinasi Anggaran" oninput="updateNotulenPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-date">Tanggal Rapat</label>
+                            <input type="date" id="notulen-date" class="form-control" oninput="updateNotulenPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-time">Waktu Rapat</label>
+                            <input type="text" id="notulen-time" class="form-control" placeholder="09:00 - 11:30 WIB" oninput="updateNotulenPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-leader">Pimpinan Rapat</label>
+                            <input type="text" id="notulen-leader" class="form-control" placeholder="Direktur Anggaran" oninput="updateNotulenPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-attendees">Daftar Hadir (Pisahkan dengan koma)</label>
+                            <input type="text" id="notulen-attendees" class="form-control" placeholder="Ahmad, Budi, Susi" oninput="updateNotulenPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-discussion">Pokok Pembahasan (Satu per baris)</label>
+                            <textarea id="notulen-discussion" class="form-control" style="height: 100px; resize: vertical;" placeholder="1. Evaluasi realisasi triwulan I&#10;2. Penyesuaian mata anggaran remunerasi" oninput="updateNotulenPreview()"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="notulen-decisions">Keputusan & Tindak Lanjut (Satu per baris)</label>
+                            <textarea id="notulen-decisions" class="form-control" style="height: 100px; resize: vertical;" placeholder="1. Penyerapan dipercepat hingga 30%&#10;2. Pengajuan revisi pagu anggaran ke Rektorat" oninput="updateNotulenPreview()"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview & Export -->
+                    <div class="preview-container">
+                        <div class="preview-header">
+                            <h3 style="font-family: var(--font-heading); font-size: 1.2rem;">Pratinjau Notulen</h3>
+                            <div class="editor-actions">
+                                <button class="btn-action-outline" onclick="copyNotulen()">
+                                    <i class="fas fa-copy"></i> Salin
+                                </button>
+                                <button class="btn-action-outline" onclick="downloadNotulen()">
+                                    <i class="fas fa-download"></i> Unduh (.txt)
+                                </button>
+                            </div>
+                        </div>
+                        <div id="notulen-preview" class="preview-body">
+                            <!-- Generated Live Preview -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TRACKER KEUANGAN -->
+            <section id="finance" class="app-section">
+                <div class="finance-layout">
+                    <!-- Form Input Transaksi -->
+                    <div class="glass-card">
+                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.5rem; font-size: 1.2rem;">Tambah Transaksi</h3>
+                        <form id="finance-form" onsubmit="addTransaction(event)">
+                            <div class="form-group">
+                                <label for="tx-title">Keterangan</label>
+                                <input type="text" id="tx-title" class="form-control" placeholder="Contoh: Belanja Alat Tulis Kantor" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-type">Tipe Transaksi</label>
+                                <select id="tx-type" class="form-control" onchange="toggleTxCategories()">
+                                    <option value="expense" selected>Pengeluaran (-)</option>
+                                    <option value="income">Pemasukan (+)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-category">Kategori</label>
+                                <select id="tx-category" class="form-control">
+                                    <!-- Populated by JS based on type -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-amount">Jumlah (Rp)</label>
+                                <input type="number" id="tx-amount" class="form-control" placeholder="150000" min="1" required>
+                            </div>
+                            <button type="submit" class="btn-primary-glow">Simpan Transaksi</button>
+                        </form>
+                    </div>
+
+                    <!-- Statistics & Transactions list -->
+                    <div>
+                        <!-- Cards Stats -->
+                        <div class="finance-stats">
+                            <div class="finance-card balance">
+                                <h4>Saldo Bersih</h4>
+                                <p id="finance-balance">Rp 0</p>
+                            </div>
+                            <div class="finance-card income">
+                                <h4>Pemasukan</h4>
+                                <p id="finance-income">Rp 0</p>
+                            </div>
+                            <div class="finance-card expense">
+                                <h4>Pengeluaran</h4>
+                                <p id="finance-expense">Rp 0</p>
+                            </div>
+                        </div>
+
+                        <!-- List -->
+                        <div class="glass-card">
+                            <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Riwayat Transaksi</h3>
+                            <div class="transaction-list" id="transaction-items">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Web Audio API Synth script (Ambient Noise) -->
+    <script>
+        let audioCtx;
+        let ambientSourceNode;
+        let ambientGainNode;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Noise generators using Audio Worklet or ScriptProcessor
+        function createNoiseNode(type) {
+            initAudio();
+            const bufferSize = 2 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                if (type === 'white') {
+                    output[i] = white;
+                } else if (type === 'brown') {
+                    // Brown noise filter
+                    output[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = output[i];
+                    output[i] *= 3.5; // compensation gain
+                } else if (type === 'pink') {
+                    // Pink noise filter (approximate)
+                    output[i] = (lastOut + (0.12 * white)) / 1.12;
+                    lastOut = output[i];
+                    output[i] *= 2.5; // compensation gain
+                }
+            }
+            
+            const noiseNode = audioCtx.createBufferSource();
+            noiseNode.buffer = noiseBuffer;
+            noiseNode.loop = true;
+            return noiseNode;
+        }
+
+        function playAmbientSound(type) {
+            stopAmbientSound();
+            if (type === 'none') return;
+            
+            try {
+                ambientSourceNode = createNoiseNode(type);
+                ambientGainNode = audioCtx.createGain();
+                ambientGainNode.gain.setValueAtTime(0.04, audioCtx.currentTime); // Low background volume
+                
+                ambientSourceNode.connect(ambientGainNode);
+                ambientGainNode.connect(audioCtx.destination);
+                ambientSourceNode.start();
+            } catch (e) {
+                console.error("Gagal memutar suara sintetis:", e);
+            }
+        }
+
+        function stopAmbientSound() {
+            if (ambientSourceNode) {
+                try {
+                    ambientSourceNode.stop();
+                } catch(e) {}
+                ambientSourceNode = null;
+            }
+        }
+    </script>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
