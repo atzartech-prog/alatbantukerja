@@ -21,30 +21,124 @@ const categories = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Navigation setup
+    // Initialize Auth (Verify Login Status)
+    checkLoginStatus();
+});
+
+// --- AUTHENTICATION LOGIC ---
+function checkLoginStatus() {
+    // Ensure default password exists
+    if (!localStorage.getItem('wk_password')) {
+        localStorage.setItem('wk_password', 'bismillah');
+    }
+
+    const isLoggedIn = localStorage.getItem('wk_is_logged_in') === 'true';
+    if (isLoggedIn) {
+        showApp();
+    } else {
+        showLogin();
+    }
+}
+
+function handleLogin(e) {
+    e.preventDefault();
+    const userVal = document.getElementById('login-username').value.trim();
+    const passVal = document.getElementById('login-password').value;
+    const errorDiv = document.getElementById('login-error');
+    
+    const correctPassword = localStorage.getItem('wk_password') || 'bismillah';
+    
+    if (userVal === 'admin' && passVal === correctPassword) {
+        localStorage.setItem('wk_is_logged_in', 'true');
+        errorDiv.style.display = 'none';
+        
+        // Reset login form inputs
+        document.getElementById('login-username').value = '';
+        document.getElementById('login-password').value = '';
+        
+        showApp();
+    } else {
+        errorDiv.textContent = 'Username atau password salah!';
+        errorDiv.style.display = 'block';
+    }
+}
+
+function handleLogout() {
+    stopTimer(); // Ensure timer stops on logout
+    stopAmbientSound();
+    localStorage.setItem('wk_is_logged_in', 'false');
+    showLogin();
+}
+
+function showLogin() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('main-app').style.display = 'none';
+}
+
+function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    
+    // Initialize standard application handlers after logging in
     setupNavigation();
-    
-    // 2. Initial Data Loading
     loadLocalStorageData();
-    
-    // 3. Update Dates
     updateLiveDate();
-    
-    // 4. Initial Renderings
     renderTodos();
     renderNotesList();
     renderTransactions();
-    toggleTxCategories(); // populate finance form select
-    
-    // 5. Initialize Timer UI
+    toggleTxCategories();
     updateTimerDisplay();
-    
-    // 6. Update Stats
     updateStatsAndDashboard();
-    
-    // 7. Notulensi Initial Preview
     updateNotulenPreview();
-});
+}
+
+// --- PASSWORD CHANGE LOGIC ---
+function handleChangePassword(e) {
+    e.preventDefault();
+    
+    const oldPwdVal = document.getElementById('old-pwd').value;
+    const newPwdVal = document.getElementById('new-pwd').value;
+    const confirmPwdVal = document.getElementById('new-pwd-confirm').value;
+    const msgDiv = document.getElementById('pwd-msg');
+    
+    const currentPassword = localStorage.getItem('wk_password');
+    
+    // Reset message
+    msgDiv.className = 'form-message';
+    msgDiv.textContent = '';
+    
+    if (oldPwdVal !== currentPassword) {
+        msgDiv.textContent = 'Password lama tidak sesuai!';
+        msgDiv.classList.add('error');
+        return;
+    }
+    
+    if (newPwdVal.length < 4) {
+        msgDiv.textContent = 'Password baru minimal 4 karakter!';
+        msgDiv.classList.add('error');
+        return;
+    }
+    
+    if (newPwdVal !== confirmPwdVal) {
+        msgDiv.textContent = 'Konfirmasi password baru tidak cocok!';
+        msgDiv.classList.add('error');
+        return;
+    }
+    
+    // Save new password
+    localStorage.setItem('wk_password', newPwdVal);
+    msgDiv.textContent = 'Password berhasil diganti!';
+    msgDiv.classList.add('success');
+    
+    // Reset Form
+    document.getElementById('change-pwd-form').reset();
+    
+    // Clear message after 3 seconds
+    setTimeout(() => {
+        msgDiv.textContent = '';
+        msgDiv.className = 'form-message';
+    }, 3000);
+}
 
 // Navigation logic
 function setupNavigation() {
@@ -52,14 +146,9 @@ function setupNavigation() {
     menuItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
-            
-            // Remove active class from all
             menuItems.forEach(i => i.classList.remove('active'));
-            
-            // Add to clicked
             item.classList.add('active');
             
-            // Switch Section
             const targetSection = item.getAttribute('data-section');
             switchSection(targetSection);
         });
@@ -68,18 +157,14 @@ function setupNavigation() {
 
 function switchSection(sectionId) {
     currentSection = sectionId;
-    
-    // Hide all sections
     const sections = document.querySelectorAll('.app-section');
     sections.forEach(sec => sec.classList.remove('active-section'));
     
-    // Show active section
     const activeSec = document.getElementById(sectionId);
     if (activeSec) {
         activeSec.classList.add('active-section');
     }
     
-    // Update active sidebar menu highlight (in case switched programmatically)
     const menuItems = document.querySelectorAll('.sidebar-menu .menu-item');
     menuItems.forEach(item => {
         if (item.getAttribute('data-section') === sectionId) {
@@ -89,7 +174,6 @@ function switchSection(sectionId) {
         }
     });
 
-    // Update Header titles
     const headerTitle = document.getElementById('section-title');
     const headerDesc = document.getElementById('section-desc');
     
@@ -120,7 +204,6 @@ function switchSection(sectionId) {
             break;
     }
     
-    // Update stats and dashboard content on switch
     updateStatsAndDashboard();
 }
 
@@ -145,12 +228,11 @@ function loadLocalStorageData() {
     transactions = JSON.parse(localStorage.getItem('tp_transactions')) || [];
     pomodoroSessionsCompleted = parseInt(localStorage.getItem('tp_pomo_sessions')) || 0;
     
-    // Auto-select first note if available
     if (notes.length > 0) {
         activeNoteId = notes[0].id;
         loadNoteIntoEditor(notes[0]);
     } else {
-        createNewNote(false); // create empty draft note
+        createNewNote(false);
     }
 }
 
@@ -160,25 +242,19 @@ function saveData(key, data) {
 
 // --- STATS & DASHBOARD SYNC ---
 function updateStatsAndDashboard() {
-    // 1. Todo Stats
     const activeTodos = todos.filter(t => !t.completed);
     document.getElementById('stat-todo-count').textContent = activeTodos.length;
-    
-    // 2. Pomodoro Stats
     document.getElementById('stat-pomodoro-count').textContent = pomodoroSessionsCompleted;
     
-    // 3. Finance Stats
     const summary = calculateFinancials();
     document.getElementById('stat-balance-display').textContent = formatRupiah(summary.balance);
     
-    // Update Dashboard Todo List
     const dbTodosContainer = document.getElementById('dashboard-todos');
     dbTodosContainer.innerHTML = '';
     
     if (activeTodos.length === 0) {
         dbTodosContainer.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-muted); padding: 0.5rem 0;">Tidak ada tugas aktif. Nikmati hari Anda!</p>';
     } else {
-        // Render top 3 active todos
         activeTodos.slice(0, 3).forEach(todo => {
             const item = document.createElement('div');
             item.className = 'todo-item';
@@ -233,9 +309,8 @@ function updateTimerDisplay() {
     const displayStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     
     document.getElementById('time-display').textContent = displayStr;
-    document.title = `(${displayStr}) TendikPress Productivity Hub`;
+    document.title = `(${displayStr}) WaktunyaKerja Productivity Hub`;
     
-    // Update SVG progress bar
     const progress = 283 - (283 * (timerTimeLeft / timerDuration));
     document.getElementById('progress-bar').style.strokeDashoffset = progress;
 }
@@ -249,12 +324,11 @@ function toggleTimer() {
 }
 
 function startTimer() {
-    initAudio(); // Initialize audio context on user interaction
+    initAudio();
     timerIsRunning = true;
     document.getElementById('play-icon').className = 'fas fa-pause';
     document.getElementById('quick-pomo-status').textContent = timerMode === 'work' ? 'Fokus bekerja...' : 'Istirahat...';
     
-    // Play selected background noise
     const noiseSelect = document.getElementById('ambient-sound');
     playAmbientSound(noiseSelect.value);
 
@@ -288,8 +362,6 @@ function skipTimer() {
 
 function timerFinished() {
     stopTimer();
-    
-    // Play sound notification
     playBeepSound();
 
     if (timerMode === 'work') {
@@ -313,7 +385,7 @@ function playBeepSound() {
         osc.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
         gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
         gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
         
@@ -355,10 +427,7 @@ function addTodo(e) {
     todos.push(newTodo);
     saveData('tp_todos', todos);
     
-    // Reset Form
     titleInput.value = '';
-    
-    // Render and sync
     renderTodos();
     updateStatsAndDashboard();
 }
@@ -386,12 +455,9 @@ function deleteTodo(id) {
 
 function filterTodos(filter) {
     activeTodoFilter = filter;
-    
-    // Highlight button
     const tabs = document.querySelectorAll('.filter-tabs .btn-tab');
     tabs.forEach(btn => btn.classList.remove('active'));
     
-    // Set active button
     if (filter === 'all') tabs[0].classList.add('active');
     else if (filter === 'active') tabs[1].classList.add('active');
     else if (filter === 'completed') tabs[2].classList.add('active');
@@ -410,7 +476,6 @@ function renderTodos() {
         filtered = todos.filter(t => t.completed);
     }
     
-    // Update statistics text
     const completedCount = todos.filter(t => t.completed).length;
     document.getElementById('todo-progress-text').textContent = `${completedCount} dari ${todos.length} tugas selesai`;
     
@@ -419,12 +484,10 @@ function renderTodos() {
         return;
     }
     
-    // Sort todos (completed goes to bottom, then priority, then date)
     filtered.sort((a, b) => {
         if (a.completed !== b.completed) {
             return a.completed ? 1 : -1;
         }
-        // high priority first
         const pMap = { 'Tinggi': 3, 'Sedang': 2, 'Rendah': 1 };
         if (a.priority !== b.priority) {
             return pMap[b.priority] - pMap[a.priority];
@@ -548,7 +611,6 @@ function saveCurrentNote() {
     
     saveStatusSpan.innerHTML = '<i class="fas fa-sync fa-spin"></i> Menyimpan...';
     
-    // Debounce save
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
         notes = notes.map(note => {
@@ -563,7 +625,6 @@ function saveCurrentNote() {
             return note;
         });
         
-        // Put active note on top of list
         const activeIdx = notes.findIndex(n => n.id === activeNoteId);
         if (activeIdx > 0) {
             const activeNote = notes.splice(activeIdx, 1)[0];
@@ -641,7 +702,7 @@ ${decisions}
 
 -----------------------------------------------------------
 Dicatat Oleh: Notulis Rapat
-Dibuat Melalui: TendikPress Productivity Hub
+Dibuat Melalui: WaktunyaKerja Productivity Hub
 Tanggal Pembuatan: ${new Date().toLocaleDateString('id-ID')}
 ===========================================================`;
 
@@ -705,7 +766,6 @@ function addTransaction(e) {
     transactions.unshift(newTx);
     saveData('tp_transactions', transactions);
     
-    // Reset inputs
     titleInput.value = '';
     amountInput.value = '';
     
@@ -746,12 +806,10 @@ function renderTransactions() {
     
     const summary = calculateFinancials();
     
-    // Update summary cards
     document.getElementById('finance-balance').textContent = formatRupiah(summary.balance);
     document.getElementById('finance-income').textContent = formatRupiah(summary.income);
     document.getElementById('finance-expense').textContent = formatRupiah(summary.expense);
     
-    // Balance color indicator
     const balanceCardP = document.getElementById('finance-balance');
     if (summary.balance < 0) {
         balanceCardP.style.color = 'var(--color-accent)';

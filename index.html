@@ -3,19 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TendikPress Productivity Hub</title>
+    <title>WaktunyaKerja Productivity Hub</title>
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom Style -->
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="app-container">
+    <!-- SECTION: LOGIN SCREEN -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-card glass-card">
+            <div class="login-brand">
+                <i class="fas fa-clock-rotate-left"></i>
+                <h2>WaktunyaKerja</h2>
+            </div>
+            <p class="login-subtitle">Silakan masuk untuk menggunakan alat bantu kerja</p>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" class="form-control" placeholder="admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div id="login-error" class="error-message"></div>
+                <button type="submit" class="btn-primary-glow">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER (Hidden until logged in) -->
+    <div class="app-container" id="main-app" style="display: none;">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <i class="fas fa-cubes"></i>
-                <h1>TendikPress</h1>
+                <i class="fas fa-clock-rotate-left"></i>
+                <h1>waktunyakerja</h1>
             </div>
             <ul class="sidebar-menu">
                 <li class="menu-item active" data-section="dashboard">
@@ -56,12 +80,17 @@
                 </li>
             </ul>
             <div class="sidebar-footer">
-                <div class="user-profile">
-                    <div class="avatar">TP</div>
-                    <div class="user-info">
-                        <h4>Tendik Keuangan</h4>
-                        <p>Administrator</p>
+                <div class="user-profile" style="justify-content: space-between; width: 100%;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="avatar">WK</div>
+                        <div class="user-info">
+                            <h4>Admin</h4>
+                            <p>Administrator</p>
+                        </div>
                     </div>
+                    <button class="btn-delete" onclick="handleLogout()" title="Keluar dari sistem" style="padding: 0.5rem; font-size: 1.1rem;">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
                 </div>
             </div>
         </aside>
@@ -112,22 +141,51 @@
                     </div>
                 </div>
 
-                <!-- Quick Actions / Quick Todo -->
-                <div class="todo-layout">
-                    <div class="glass-card">
-                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Aktivitas Fokus</h3>
-                        <div style="text-align: center; padding: 1rem 0;">
-                            <i class="fas fa-brain" style="font-size: 3rem; color: var(--color-primary); margin-bottom: 1rem; filter: drop-shadow(0 0 10px var(--color-primary-glow));"></i>
-                            <h4 id="quick-pomo-status" style="margin-bottom: 0.5rem; font-size: 1rem;">Siap untuk Fokus?</h4>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Mulai sesi 25 menit untuk bekerja secara efisien.</p>
-                            <button class="btn-primary-glow" onclick="switchSection('pomodoro')" style="padding: 0.65rem 1.25rem;">Buka Pomodoro</button>
+                <!-- Dashboard Content Layout -->
+                <div class="dashboard-content-layout">
+                    <!-- Left side: Quick actions & password change -->
+                    <div class="dashboard-col-left">
+                        <!-- Quick Pomo -->
+                        <div class="glass-card" style="margin-bottom: 1.5rem;">
+                            <h3 style="font-family: var(--font-heading); margin-bottom: 1rem; font-size: 1.1rem;">Aktivitas Fokus</h3>
+                            <div style="text-align: center; padding: 0.5rem 0;">
+                                <i class="fas fa-brain" style="font-size: 2.5rem; color: var(--color-primary); margin-bottom: 0.75rem; filter: drop-shadow(0 0 10px var(--color-primary-glow));"></i>
+                                <h4 id="quick-pomo-status" style="margin-bottom: 0.5rem; font-size: 1rem;">Siap untuk Fokus?</h4>
+                                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Mulai sesi 25 menit untuk bekerja secara efisien.</p>
+                                <button class="btn-primary-glow" onclick="switchSection('pomodoro')" style="padding: 0.65rem 1.25rem;">Buka Pomodoro</button>
+                            </div>
+                        </div>
+
+                        <!-- Change Password Card -->
+                        <div class="glass-card">
+                            <h3 style="font-family: var(--font-heading); margin-bottom: 1rem; font-size: 1.1rem;">Ganti Password</h3>
+                            <form id="change-pwd-form" onsubmit="handleChangePassword(event)">
+                                <div class="form-group" style="margin-bottom: 0.75rem;">
+                                    <label for="old-pwd" style="font-size: 0.75rem;">Password Lama</label>
+                                    <input type="password" id="old-pwd" class="form-control" style="padding: 0.5rem 0.75rem;" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0.75rem;">
+                                    <label for="new-pwd" style="font-size: 0.75rem;">Password Baru</label>
+                                    <input type="password" id="new-pwd" class="form-control" style="padding: 0.5rem 0.75rem;" required>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label for="new-pwd-confirm" style="font-size: 0.75rem;">Konfirmasi Password Baru</label>
+                                    <input type="password" id="new-pwd-confirm" class="form-control" style="padding: 0.5rem 0.75rem;" required>
+                                </div>
+                                <div id="pwd-msg" class="form-message"></div>
+                                <button type="submit" class="btn-primary-glow" style="padding: 0.65rem; font-size: 0.8rem;">Simpan Password</button>
+                            </form>
                         </div>
                     </div>
-                    <div class="glass-card">
-                        <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Tugas Terkini</h3>
-                        <div id="dashboard-todos" class="todo-items">
-                            <!-- Populated by JS -->
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Tidak ada tugas aktif. Nikmati hari Anda!</p>
+
+                    <!-- Right side: Recent tasks list -->
+                    <div class="dashboard-col-right">
+                        <div class="glass-card" style="height: 100%;">
+                            <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem; font-size: 1.1rem;">Tugas Terkini</h3>
+                            <div id="dashboard-todos" class="todo-items">
+                                <!-- Populated by JS -->
+                                <p style="font-size: 0.85rem; color: var(--text-muted);">Tidak ada tugas aktif. Nikmati hari Anda!</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -402,7 +460,6 @@
             }
         }
 
-        // Noise generators using Audio Worklet or ScriptProcessor
         function createNoiseNode(type) {
             initAudio();
             const bufferSize = 2 * audioCtx.sampleRate;
@@ -415,15 +472,13 @@
                 if (type === 'white') {
                     output[i] = white;
                 } else if (type === 'brown') {
-                    // Brown noise filter
                     output[i] = (lastOut + (0.02 * white)) / 1.02;
                     lastOut = output[i];
-                    output[i] *= 3.5; // compensation gain
+                    output[i] *= 3.5;
                 } else if (type === 'pink') {
-                    // Pink noise filter (approximate)
                     output[i] = (lastOut + (0.12 * white)) / 1.12;
                     lastOut = output[i];
-                    output[i] *= 2.5; // compensation gain
+                    output[i] *= 2.5;
                 }
             }
             
@@ -440,7 +495,7 @@
             try {
                 ambientSourceNode = createNoiseNode(type);
                 ambientGainNode = audioCtx.createGain();
-                ambientGainNode.gain.setValueAtTime(0.04, audioCtx.currentTime); // Low background volume
+                ambientGainNode.gain.setValueAtTime(0.04, audioCtx.currentTime);
                 
                 ambientSourceNode.connect(ambientGainNode);
                 ambientGainNode.connect(audioCtx.destination);
